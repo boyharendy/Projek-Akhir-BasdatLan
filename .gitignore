@@ -1,0 +1,16 @@
+# Python & pytest cache
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.venv/
+venv/
+
+# Large compiled/downloaded binary artifacts (reproducible via GitHub Releases / official registry)
+dragonfly-build/dragonfly-x86_64
+dragonfly-build/*.tar.gz
+dragonfly-build/*.tar.xz
+dragonfly-build/*.deb
+
+# Temporary Office lock files
+~$*.docx
+~$*.pdf

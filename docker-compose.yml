@@ -1,0 +1,31 @@
+services:
+  valkey:
+    image: public.ecr.aws/valkey/valkey:alpine
+    container_name: valkey
+    restart: unless-stopped
+    ports:
+      - "${BIND_ADDRESS:-127.0.0.1}:${VALKEY_PORT:-6379}:6379"
+    command:
+      - valkey-server
+      - --appendonly
+      - "yes"
+      - --save
+      - "60"
+      - "1"
+    volumes:
+      - valkey_data:/data
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s
+    networks:
+      - cache-net
+
+volumes:
+  valkey_data:
+
+networks:
+  cache-net:
+    driver: bridge
