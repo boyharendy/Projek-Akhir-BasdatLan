@@ -1,0 +1,48 @@
+
+================ BENCHMARKING Valkey (127.0.0.1:6379) ================
+[Valkey] Run 1/3 - Flushing DB...
+  bulk_insert : 4.23s | 23,661.2 rec/s
+  storage     : RAM=109.03 MB (RSS=120.24 MB) | Disk=128.37 MB
+  read_by_key : 1,212.0 ops/s | avg=0.819ms p95=1.517ms p99=1.871ms
+  query_agg   : 191.3 qps   | avg=5.221ms p95=7.445ms p99=9.428ms
+  update      : 1,359.6 ops/s | avg=0.731ms p95=1.569ms p99=2.767ms
+  concurrent  : 5,254.0 ops/s (16 threads) | avg=2.980ms p95=5.973ms p99=8.038ms
+[Valkey] Run 2/3 - Flushing DB...
+  bulk_insert : 10.57s | 9,456.9 rec/s
+  storage     : RAM=109.12 MB (RSS=121.66 MB) | Disk=133.20 MB
+  read_by_key : 1,246.2 ops/s | avg=0.796ms p95=1.273ms p99=1.604ms
+  query_agg   : 174.8 qps   | avg=5.713ms p95=6.614ms p99=7.061ms
+  update      : 1,289.2 ops/s | avg=0.770ms p95=1.293ms p99=1.901ms
+  concurrent  : 5,151.8 ops/s (16 threads) | avg=3.049ms p95=6.306ms p99=8.779ms
+[Valkey] Run 3/3 - Flushing DB...
+  bulk_insert : 11.40s | 8,770.1 rec/s
+  storage     : RAM=109.10 MB (RSS=121.09 MB) | Disk=128.97 MB
+  read_by_key : 1,463.6 ops/s | avg=0.678ms p95=1.089ms p99=1.767ms
+  query_agg   : 195.1 qps   | avg=5.119ms p95=6.845ms p99=8.042ms
+  update      : 1,248.4 ops/s | avg=0.795ms p95=1.268ms p99=1.750ms
+  concurrent  : 5,068.0 ops/s (16 threads) | avg=3.061ms p95=6.323ms p99=8.793ms
+
+================ BENCHMARKING DragonflyDB (127.0.0.1:6380) ================
+[DragonflyDB] Run 1/3 - Flushing DB...
+  bulk_insert : 10.99s | 9,100.8 rec/s
+  storage     : RAM=120.38 MB (RSS=150.72 MB) | Disk=36.45 MB
+  read_by_key : 1,157.0 ops/s | avg=0.858ms p95=1.682ms p99=2.566ms
+  query_agg   : 169.0 qps   | avg=5.912ms p95=8.182ms p99=11.133ms
+  update      : 868.2 ops/s | avg=1.143ms p95=1.903ms p99=2.661ms
+  concurrent  : 4,092.6 ops/s (16 threads) | avg=3.659ms p95=9.739ms p99=16.439ms
+[DragonflyDB] Run 2/3 - Flushing DB...
+  bulk_insert : 14.85s | 6,732.2 rec/s
+  storage     : RAM=120.38 MB (RSS=152.71 MB) | Disk=72.75 MB
+  read_by_key : 1,004.0 ops/s | avg=0.990ms p95=2.223ms p99=3.179ms
+  query_agg   : 154.6 qps   | avg=6.464ms p95=9.461ms p99=15.625ms
+  update      : 1,374.7 ops/s | avg=0.722ms p95=1.169ms p99=1.952ms
+  concurrent  : 5,159.2 ops/s (16 threads) | avg=3.030ms p95=6.162ms p99=8.414ms
+[DragonflyDB] Run 3/3 - Flushing DB...
+  bulk_insert : 11.36s | 8,801.6 rec/s
+  storage     : RAM=120.38 MB (RSS=155.18 MB) | Disk=109.05 MB
+  read_by_key : 1,421.9 ops/s | avg=0.698ms p95=1.095ms p99=2.044ms
+  query_agg   : 160.8 qps   | avg=6.213ms p95=8.619ms p99=10.840ms
+  update      : 1,343.4 ops/s | avg=0.739ms p95=1.225ms p99=1.996ms
+  concurrent  : 4,941.3 ops/s (16 threads) | avg=3.120ms p95=6.611ms p99=9.488ms
+
+Benchmark completed successfully! Results saved to: E:\TUGAS\SEMESTER 5\BASDATLAN\BASDATLAN P\PA\results
