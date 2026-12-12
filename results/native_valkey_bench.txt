@@ -1,0 +1,7 @@
+ 
+SET: rps=0.0 (overall: -nan) avg_msec=-nan (overall: -nan) 0 requests
+                                                                      
+SET: 806451.62 requests per second, p50=0.839 msec
+ 
+GET: 1388889.00 requests per second, p50=0.455 msec
+

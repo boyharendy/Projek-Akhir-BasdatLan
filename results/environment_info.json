@@ -1,0 +1,27 @@
+{
+  "timestamp_utc": "2026-12-12T16:28:00.034096+00:00",
+  "host_os": "Windows 11 (10.0.26300)",
+  "python_version": "3.14.5",
+  "redis_py_version": "8.2.0",
+  "cpu_logical_cores": 12,
+  "valkey_version": "9.2.2",
+  "dragonfly_version": "df-v2.2.0",
+  "dataset_records": 100000,
+  "embedding_dim": 64,
+  "faculties": [
+    "FITE",
+    "FTI",
+    "FB",
+    "Vokasi"
+  ],
+  "categories": [
+    "machine_learning",
+    "database_nosql",
+    "nlp_rag",
+    "computer_vision",
+    "data_engineering",
+    "cloud_systems",
+    "cybersecurity",
+    "information_systems"
+  ]
+}
