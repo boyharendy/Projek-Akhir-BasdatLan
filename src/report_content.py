@@ -75,7 +75,126 @@ VALKEY_PROFILES: list[tuple[str, str]] = [
     ),
 ]
 
+DRAGONFLY_PROFILES: list[tuple[str, str]] = [
+    (
+        "Dimensi 1 — Tujuan dan Latar Belakang",
+        "DragonflyDB adalah penyimpanan data in-memory modern yang pertama kali diperkenalkan pada tahun 2022 "
+        "oleh Roman Gershman dan Oded Poncz (mantan insinyur sistem terdistribusi Google dan AWS). DragonflyDB "
+        "dirancang dari nol menggunakan C++20 sebagai pengganti langsung (drop-in replacement) bagi Redis dan "
+        "Memcached untuk mengatasi dua keterbatasan arsitektur klasik: ketidakmampuan satu proses tunggal "
+        "memanfaatkan puluhan inti CPU modern secara paralel, serta pembengkakan konsumsi RAM hingga 2 kali "
+        "lipat akibat mekanisme fork() Copy-on-Write saat melakukan penyimpanan snapshot (DragonflyDB Inc., 2025).",
+    ),
+    (
+        "Dimensi 2 — Model Data",
+        "Sama seperti Valkey, DragonflyDB menganut model key-value multi-struktur yang schema-less dan "
+        "schema-flexible. Keunikan utamanya adalah dukungan simultan terhadap protokol Redis (String, Hash, "
+        "List, Set, Sorted Set, Stream, HyperLogLog, Bitmap, Geospatial, JSON) dan protokol Memcached dalam "
+        "satu mesin yang sama. Selain itu, dukungan indeksasi dokumen terstruktur dan pencarian vektor HNSW "
+        "dibangun langsung (built-in) ke dalam mesin inti multi-threaded DragonflyDB tanpa memerlukan instalasi "
+        "modul eksternal terpisah.",
+    ),
+    (
+        "Dimensi 3 — Struktur Penyimpanan dan Arsitektur",
+        "DragonflyDB mengadopsi arsitektur shared-nothing thread-per-core: ruang kunci dipartisi menjadi "
+        "shard independen di mana setiap utas (thread) CPU memiliki kepemilikan eksklusif atas bagian datanya "
+        "tanpa kunci global (mutex) dan mengoordinasikan tugas ringan melalui fiber/coroutine. Untuk struktur "
+        "penyimpanan internal, DragonflyDB mengganti chained hash table tradisional dengan Dash Table yang "
+        "diadaptasi dari penelitian Lu et al. (2020) di VLDB. Dash Table menyusun segmen bucket ramah CPU cache "
+        "sehingga menekan overhead metadata memori dan mempercepat pencarian. Pada lapisan I/O Linux, DragonflyDB "
+        "memanfaatkan io_uring asinkron (dengan fallback otomatis ke epoll bila io_uring dinonaktifkan kernel) "
+        "serta menerapkan fork-less asynchronous snapshotting (.dfs) yang tidak menggandakan memori saat backup.",
+    ),
+    (
+        "Dimensi 4 — Bahasa Query dan API",
+        "DragonflyDB berkomunikasi menggunakan protokol RESP2/RESP3 (sehingga 100% kompatibel dengan klien "
+        "Redis/Valkey) serta mendukung protokol teks/biner Memcached. Untuk kebutuhan pencarian indeks sekunder "
+        "dan vektor AI, DragonflyDB menyediakan subset perintah FT.CREATE dan FT.SEARCH secara native yang "
+        "berjalan langsung di atas objek memori hash/JSON internal. Eksekusi skrip sisi server juga didukung "
+        "melalui mesin Lua terintegrasi yang telah disesuaikan dengan arsitektur lintas-shard.",
+    ),
+    (
+        "Dimensi 5 — Konsistensi dan Transaksi",
+        "Pada replikasi primary-replica asinkron, posisi DragonflyDB pada Teorema CAP sejalan dengan Valkey "
+        "(cenderung AP dengan eventual consistency pada failover lintas node). Kontribusi ilmiah paling menonjol "
+        "pada dimensi transaksi adalah penerapan algoritma VLL (Very Lightweight Locking) yang dikembangkan oleh "
+        "Ren, Thomson, dan Abadi (2015). Karena data dipartisi ke beberapa thread independen, DragonflyDB "
+        "menggunakan VLL untuk mengunci kunci sasaran lintas-shard secara deterministik dan bebas deadlock pada "
+        "transaksi MULTI/EXEC serta skrip Lua, sehingga menjamin atomisitas dan isolasi kuat dalam satu node "
+        "multi-core tanpa memerlukan global lock yang melumpuhkan skalabilitas.",
+    ),
+    (
+        "Dimensi 6 — Skalabilitas dan Ketersediaan",
+        "Kekuatan utama DragonflyDB terletak pada skalabilitas vertikal (vertical scaling): satu instance "
+        "tunggal mampu memanfaatkan seluruh core CPU (puluhan hingga ratusan vCPU) dan ratusan gigabita RAM "
+        "untuk melayani jutaan operasi per detik, sehingga memangkas kompleksitas operasional klaster banyak "
+        "node kecil. Untuk ketersediaan tinggi (high availability), DragonflyDB mendukung replikasi asinkron "
+        "primary-replica, integrasi Kubernetes via Dragonfly Operator, pemulihan snapshot .dfs terkompresi "
+        "secara cepat, serta mode klaster/sharding horizontal bila kapasitas melampaui satu mesin fisik.",
+    ),
+    (
+        "Dimensi 7 — Ekosistem dan Operasional",
+        "Dari sisi lisensi, DragonflyDB awalnya menggunakan Business Source License (BSL 1.1), dan mulai versi "
+        "v2.1 beralih ke Dragonfly Source-Available License (DSAL) yang memperbolehkan penggunaan produksi "
+        "self-hosted secara gratis hingga batas 100 vCPU, sementara penggunaan komersial di atas 100 vCPU atau "
+        "penyediaan layanan DBaaS pesaing memerlukan lisensi komersial (DragonflyDB Inc., 2025). Layanan cloud "
+        "terkelola resmi tersedia melalui Dragonfly Cloud (AWS/GCP/Azure). Ekosistem klien sangat luas karena "
+        "memakai protokol Redis (redis-py, LangChain, Celery, BullMQ), meskipun variasi penyedia cloud pihak "
+        "ketiga belum seluas Valkey.",
+    ),
+]
+
 COMPARISON_8_DIM_HEADERS = ["No", "Dimensi", "Valkey (v9.2.2)", "DragonflyDB (v2.2.0)"]
+
+AI_NEEDS_ROWS: list[list[str]] = [
+    [
+        "1. Penyimpanan Data Latih & Metadata",
+        "Cocok sebagai lapisan cache cepat bagi metadata dataset, label, dan indeks batch pelatihan; "
+        "bukan penyimpanan utama jangka panjang dataset mentah berukuran terabita (lebih tepat dikombinasikan "
+        "dengan Object Storage / S3 / Data Lake).",
+        "Sama-sama berperan sebagai hot metadata cache; unggul bila dataset metadata berukuran besar "
+        "berada di satu mesin ber-RAM besar berkat snapshot .dfs tanpa fork() yang 3,5x lebih ringkas di disk.",
+        "Gunakan Object Storage / Document DB sebagai source of truth, lalu Valkey/DragonflyDB sebagai "
+        "high-speed metadata & epoch-shuffling cache.",
+    ],
+    [
+        "2. Vector Search & RAG",
+        "Mendukung pencarian kemiripan ANN (HNSW) dan exact KNN lewat modul resmi valkey-search (BSD-3-Clause) "
+        "dengan perintah FT.CREATE, FT.SEARCH, dan FT.HYBRID. Sangat kuat sebagai semantic cache RAG.",
+        "Menyediakan indeks vektor HNSW secara native di mesin inti multi-threaded (FT.CREATE/FT.SEARCH) "
+        "yang menunjuk langsung ke objek Hash untuk menghemat memori.",
+        "Untuk RAG skala ratusan ribu–jutaan vektor berlatensi ultra-rendah, keduanya sangat cocok; "
+        "untuk skala puluhan juta vektor + filtering kompleks, kombinasikan dengan Vector DB khusus "
+        "(Qdrant/Milvus) dan jadikan Valkey/Dragonfly sebagai semantic cache (Pan et al., 2024).",
+    ],
+    [
+        "3. Feature Store & Inferensi Real-Time",
+        "Sangat cocok sebagai online feature store (didukung penuh oleh Feast). Hash Field Expiration (Valkey 9.0) "
+        "memudahkan kedaluwarsa fitur individual. Latensi baca lokal rata-rata 0,76 ms (p95 1,29 ms).",
+        "Sangat cocok untuk online feature store berkonkurensi ekstrem pada satu node multi-core; "
+        "uji native menunjukkan latensi median SET 0,559 ms (lebih rendah 33% dibanding Valkey 0,839 ms).",
+        "Keduanya adalah pilihan kelas utama (tier-1) untuk online feature store (Magham, 2024; "
+        "Nunes & Ashofteh, 2024). Pilih Valkey untuk klaster cloud terbuka; DragonflyDB untuk konsolidasi node besar.",
+    ],
+    [
+        "4. Knowledge Graph (GraphRAG)",
+        "Tidak dirancang sebagai graph database native; traversal multi-hop (3+ lompatan) tidak efisien "
+        "karena harus dilakukan manual di sisi aplikasi menggunakan Set/Hash.",
+        "Sama seperti Valkey, tidak menyediakan bahasa query graf deklaratif (Cypher/Gremlin) maupun "
+        "index-free adjacency untuk traversal relasi mendalam.",
+        "Tidak direkomendasikan sebagai penyimpan utama Knowledge Graph. Gunakan Neo4j/ArangoDB untuk "
+        "GraphRAG (Edge et al., 2024), lalu gunakan Valkey/DragonflyDB untuk cache hasil community summary.",
+    ],
+    [
+        "5. Logging, Monitoring, & Memori Agen AI",
+        "Sangat unggul untuk short-term & episodic memory agen AI (Hash/List/Stream + TTL otomatis) serta "
+        "rate limiting token LLM, dengan ekosistem LangChain/LlamaIndex yang sangat matang.",
+        "Sangat cocok untuk menyimpan ribuan sesi percakapan paralel dan telemetry buffer berkecepatan tinggi "
+        "dengan efisiensi snapshot disk yang rendah; log historis jangka panjang tetap perlu dipindah ke Time-Series/ELK.",
+        "Pilih Valkey (berkat lisensi BSD-3-Clause & Hash Field Expiration per atribut sesi) atau DragonflyDB "
+        "untuk memori percakapan agen AI dan semantic caching, dibantu PostgreSQL/ClickHouse untuk arsip log permanen.",
+    ],
+]
 
 APA_REFERENCES: list[str] = [
     "Brewer, E. (2012). CAP twelve years later: How the \"rules\" have changed. Computer, 45(2), 23–29. https://doi.org/10.1109/MC.2012.37",
