@@ -38,3 +38,11 @@ def aggregate_metric_values(values: Sequence[float]) -> dict[str, float]:
         "min": float(np.min(arr)),
         "max": float(np.max(arr)),
     }
+
+
+def format_id_number(value: float, decimals: int = 0) -> str:
+    """Format a numeric value using Indonesian separators ('.' thousands, ',' decimal)."""
+    if decimals < 0:
+        raise ValueError("decimals must be >= 0")
+    formatted = f"{value:,.{decimals}f}"
+    return formatted.replace(",", "_").replace(".", ",").replace("_", ".")

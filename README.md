@@ -3,8 +3,8 @@
 **Mata Kuliah:** 12S3102 Basis Data Lanjut — Fakultas Informatika dan Teknik Elektro (FITE), Institut Teknologi Del  
 **Program Studi:** S1 Sistem Informasi  
 **Kelompok 2:**
-- **Boy Simamora** — Penanggung Jawab Utama **Valkey**
-- **Maxwell Rumahorbo** — Penanggung Jawab Utama **DragonflyDB**
+- **Boy Simamora (`12S24016`)** — Penanggung Jawab Utama **Valkey**
+- **Maxwell Rumahorbo (`12S24037`)** — Penanggung Jawab Utama **DragonflyDB**
 
 ---
 
@@ -18,10 +18,10 @@ Repositori ini berisi seluruh konfigurasi infrastruktur Docker, generator datase
 | :--- | :---: | :---: |
 | **Bulk Insert (100K Record)** | `13.962,8 ± 8.406,1 rec/s` (`8,73 s`) | `8.211,6 ± 1.289,8 rec/s` (`12,40 s`) |
 | **Read by Key (15K Ops)** | `1.307,3 ± 136,4 ops/s` (avg `0,765 ms`, p99 `1,748 ms`) | `1.194,3 ± 211,4 ops/s` (avg `0,849 ms`, p99 `2,596 ms`) |
-| **Query Filter & Agregasi (200 Q)** | `187,1 ± 10,8 qps` (avg `5,351 ms`, p99 `8,177 ms`) | `161,5 ± 7,2 qps` (avg `6,197 ms`, p99 `12,533 ms`) |
+| **Query Filter & Agregasi (200 Q)** | `187,1 ± 10,8 qps` (avg `5,351 ms`, p99 `8,177 ms`) | `161,4 ± 7,2 qps` (avg `6,197 ms`, p99 `12,533 ms`) |
 | **Update Metadata & Indeks (15K)** | `1.299,1 ± 56,2 ops/s` (avg `0,765 ms`, p99 `2,139 ms`) | `1.195,4 ± 283,8 ops/s` (avg `0,868 ms`, p99 `2,203 ms`) |
 | **AI Mixed Konkuren (16 Thread)** | `5.157,9 ± 93,1 ops/s` (avg `3,030 ms`, p99 `8,537 ms`) | `4.731,0 ± 563,5 ops/s` (avg `3,270 ms`, p99 `11,447 ms`) |
-| **RAM Internal (Used / RSS)** | `109,08 MB` / `121,00 MB` | `120,38 MB` / `152,87 MB` |
+| **RAM Internal (Used / RSS)** | `109,09 MB` / `121,00 MB` | `120,38 MB` / `152,87 MB` |
 | **Disk Snapshot (`/data`)** | `130,18 MB` (AOF + RDB) | **`36,45 MB` / snapshot** (`.dfs` terkompresi) |
 | **Native Intra-Docker `SET` (50c, P=16)** | `806.451,6 req/s` (p50 `0,839 ms`) | `628.930,8 req/s` (**p50 `0,559 ms`**) |
 | **Native Intra-Docker `GET` (50c, P=16)** | **`1.388.889,0 req/s`** (p50 `0,455 ms`) | `787.401,6 req/s` (p50 `0,527 ms`) |
@@ -33,11 +33,14 @@ Repositori ini berisi seluruh konfigurasi infrastruktur Docker, generator datase
 - Python 3.11+ (`pip install -r requirements.txt`)
 
 ### 2. Menjalankan Valkey & DragonflyDB
-> **Catatan:** Pada jaringan dengan akses penuh ke `docker.dragonflydb.io`, baris `image:` layanan `dragonfly` di `docker-compose.yml` dapat langsung diarahkan ke `docker.dragonflydb.io/dragonflydb/dragonfly:v2.2.0`, atau dirakit lokal menggunakan rilis resmi Linux x86_64 di `dragonfly-build/`.
+> **Catatan:** Secara default `docker-compose.yml` langsung menarik image resmi `public.ecr.aws/valkey/valkey:alpine` dan `docker.dragonflydb.io/dragonflydb/dragonfly:v2.2.0` sehingga dapat dijalankan langsung di mesin mana pun. Apabila jaringan lokal mengalami kendala akses ke `docker.dragonflydb.io`, tersedia override `docker-compose.local-build.yml` untuk merakit image dari rilis resmi Linux x86_64 di `dragonfly-build/`.
 
 ```powershell
-# Jalankan kedua kontainer
+# Jalankan kedua kontainer (menggunakan image resmi langsung)
 docker compose up -d
+
+# (Opsional) Jika merakit image DragonflyDB secara lokal dari dragonfly-build/
+# docker compose -f docker-compose.yml -f docker-compose.local-build.yml up -d --build
 
 # Verifikasi koneksi, CRUD, isolasi port (6379 vs 6380), & persistensi (11/11 tes)
 powershell -ExecutionPolicy Bypass -File .\test-databases.ps1
@@ -48,7 +51,7 @@ powershell -ExecutionPolicy Bypass -File .\test-databases.ps1
 # Pasang dependensi Python
 pip install -r requirements.txt
 
-# Jalankan unit test TDD (6/6 passed)
+# Jalankan unit test TDD (8/8 passed)
 pytest -v
 
 # Jalankan benchmark penuh 3 pengulangan (menyimpan ke results/)
@@ -66,7 +69,7 @@ python -m src.build_report
 
 ## Struktur Repositori
 
-- `docker-compose.yml`, `.env`, `dragonfly-build/` — Konfigurasi kontainer Valkey v9.2.2 (`127.0.0.1:6379`) dan DragonflyDB v2.2.0 (`127.0.0.1:6380`).
+- `docker-compose.yml`, `docker-compose.local-build.yml`, `.env`, `dragonfly-build/` — Konfigurasi kontainer Valkey v9.2.2 (`127.0.0.1:6379`) dan DragonflyDB v2.2.0 (`127.0.0.1:6380`).
 - `src/` — Generator dataset AI 100.000 record (`dataset.py`), statistik (`metrics.py`), runner benchmark (`benchmark_runner.py`), pembuat grafik (`generate_charts.py`), pengambil bukti screenshot (`capture_screenshots.py`), dan generator laporan (`build_report.py`).
 - `tests/` — Unit test otomatis (`test_benchmark_components.py`).
 - `results/` — Data mentah (`raw_benchmark_results.json`), ringkasan (`summary_benchmark.csv`), sampel dataset (`dataset_sample_100.json`), spesifikasi lingkungan (`environment_info.json`), dan log konsol.

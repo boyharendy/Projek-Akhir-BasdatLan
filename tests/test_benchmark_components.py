@@ -22,6 +22,7 @@ from src.dataset import (
 from src.metrics import (
     aggregate_metric_values,
     compute_latency_stats,
+    format_id_number,
 )
 
 
@@ -85,3 +86,17 @@ def test_aggregate_metric_values_mean_and_std() -> None:
     assert summary["min"] == 100.0
     assert summary["max"] == 120.0
     assert summary["runs"] == 3
+
+
+def test_format_id_number_uses_dot_thousands_and_comma_decimal() -> None:
+    assert format_id_number(13962.75, 0) == "13.963"
+    assert format_id_number(13962.75, 1) == "13.962,8"
+    assert format_id_number(109.0867, 2) == "109,09"
+    assert format_id_number(0.7647, 3) == "0,765"
+    assert format_id_number(1388889.0, 2) == "1.388.889,00"
+    assert format_id_number(-1234.5, 1) == "-1.234,5"
+
+
+def test_format_id_number_rejects_negative_decimals() -> None:
+    with pytest.raises(ValueError):
+        format_id_number(10.0, -1)

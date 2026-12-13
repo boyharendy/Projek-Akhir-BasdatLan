@@ -10,6 +10,7 @@ from typing import Any
 from docx.enum.text import WD_ALIGN_PARAGRAPH
 from docx.shared import Pt
 
+from src.metrics import format_id_number
 from src.report_content import (
     AI_NEEDS_ROWS,
     APA_REFERENCES,
@@ -97,14 +98,14 @@ def _add_cover_page(doc) -> None:
             [
                 "1",
                 "Boy Simamora",
-                "[Isi NIM Boy Simamora]",
+                "12S24016",
                 "PIC Utama Valkey: instalasi Docker & Valkey, kajian literatur Valkey (Dimensi 1–7), "
                 "eksperimen Valkey, dan analisis perbandingan bersama.",
             ],
             [
                 "2",
                 "Maxwell Rumahorbo",
-                "[Isi NIM Maxwell Rumahorbo]",
+                "12S24037",
                 "PIC Utama DragonflyDB: perancangan image & konfigurasi DragonflyDB, kajian literatur "
                 "DragonflyDB (Dimensi 1–7), eksperimen DragonflyDB, dan analisis perbandingan bersama.",
             ],
@@ -209,18 +210,24 @@ def _build_8dim_rows(summary: dict[str, Any]) -> list[list[str]]:
         [
             "8",
             "Performansi (Eksperimen 100K Record AI, 3 Run)",
-            f"Bulk Insert: {v_w['bulk_insert']['throughput_ops_s']['mean']:,.0f} rec/s "
-            f"({v_w['bulk_insert']['duration_s']['mean']:.2f}s); Read: {v_w['read_by_key']['throughput_ops_s']['mean']:,.0f} ops/s "
-            f"(avg {v_w['read_by_key']['latency_mean_ms']['mean']:.2f} ms, p99 {v_w['read_by_key']['latency_p99_ms']['mean']:.2f} ms); "
-            f"Concurrent 16T: {v_w['concurrent_ai_mixed']['throughput_ops_s']['mean']:,.0f} ops/s; "
-            f"RAM: {v_m['used_memory_mb']['mean']:.1f} MB; Disk: {v_m['disk_snapshot_mb']['mean']:.1f} MB; "
-            f"Native GET: 1,388,889 req/s.",
-            f"Bulk Insert: {d_w['bulk_insert']['throughput_ops_s']['mean']:,.0f} rec/s "
-            f"({d_w['bulk_insert']['duration_s']['mean']:.2f}s); Read: {d_w['read_by_key']['throughput_ops_s']['mean']:,.0f} ops/s "
-            f"(avg {d_w['read_by_key']['latency_mean_ms']['mean']:.2f} ms, p99 {d_w['read_by_key']['latency_p99_ms']['mean']:.2f} ms); "
-            f"Concurrent 16T: {d_w['concurrent_ai_mixed']['throughput_ops_s']['mean']:,.0f} ops/s; "
-            f"RAM: {d_m['used_memory_mb']['mean']:.1f} MB; Disk: 36,5 MB/snapshot; "
-            f"Native SET p50: 0,559 ms (GET: 787,402 req/s).",
+            f"Bulk Insert: {format_id_number(v_w['bulk_insert']['throughput_ops_s']['mean'], 0)} rec/s "
+            f"({format_id_number(v_w['bulk_insert']['duration_s']['mean'], 2)} s); "
+            f"Read: {format_id_number(v_w['read_by_key']['throughput_ops_s']['mean'], 0)} ops/s "
+            f"(avg {format_id_number(v_w['read_by_key']['latency_mean_ms']['mean'], 2)} ms, "
+            f"p99 {format_id_number(v_w['read_by_key']['latency_p99_ms']['mean'], 2)} ms); "
+            f"Concurrent 16T: {format_id_number(v_w['concurrent_ai_mixed']['throughput_ops_s']['mean'], 0)} ops/s; "
+            f"RAM: {format_id_number(v_m['used_memory_mb']['mean'], 1)} MB; "
+            f"Disk: {format_id_number(v_m['disk_snapshot_mb']['mean'], 1)} MB; "
+            f"Native GET: 1.388.889 req/s.",
+            f"Bulk Insert: {format_id_number(d_w['bulk_insert']['throughput_ops_s']['mean'], 0)} rec/s "
+            f"({format_id_number(d_w['bulk_insert']['duration_s']['mean'], 2)} s); "
+            f"Read: {format_id_number(d_w['read_by_key']['throughput_ops_s']['mean'], 0)} ops/s "
+            f"(avg {format_id_number(d_w['read_by_key']['latency_mean_ms']['mean'], 2)} ms, "
+            f"p99 {format_id_number(d_w['read_by_key']['latency_p99_ms']['mean'], 2)} ms); "
+            f"Concurrent 16T: {format_id_number(d_w['concurrent_ai_mixed']['throughput_ops_s']['mean'], 0)} ops/s; "
+            f"RAM: {format_id_number(d_m['used_memory_mb']['mean'], 1)} MB; "
+            f"Disk: 36,5 MB/snapshot; "
+            f"Native SET p50: 0,559 ms (GET: 787.402 req/s).",
         ],
     ]
 
@@ -345,18 +352,21 @@ def build_docx_report() -> Path:
         "relevance_score (0,0000–1,0000), token_count (128–2048), snippet ringkasan teks, updated_at, serta vektor "
         "embedding float32 ternormalisasi L2 berdimensi 64 (256 byte biner per record). Untuk mendukung query "
         "filter dan agregasi secara adil, setiap record juga diindeks ke dalam Sorted Set global (idx:relevance) "
-        "dan 8 Set kategori (idx:cat:<kategori>), menghasilkan tepat 100.009 kunci (DBSIZE = 100009) pada kedua basis data.",
+        "dan 8 Set kategori (idx:cat:<kategori>), menghasilkan tepat 100.009 kunci dataset pada kedua basis data. "
+        "Pada tangkapan layar verifikasi CLI (Gambar 2 dan Gambar 3) yang diambil tepat setelah uji konfirmasi "
+        "native valkey-benchmark (-t set,get), jumlah kunci tercatat DBSIZE = 100010 karena terdapat 1 kunci uji "
+        "tambahan (key:__rand_int__) dari perintah SET benchmark native.",
     )
     add_figure(
         doc,
         SCREENSHOTS_DIR / "02_valkey_cli_access.png",
-        "Gambar 2. Bukti akses CLI Valkey (127.0.0.1:6379) menampilkan DBSIZE=100009, isi Hash doc:000001, indeks ZSET, dan INFO memory.",
+        "Gambar 2. Bukti akses CLI Valkey (127.0.0.1:6379) menampilkan DBSIZE=100010 (100.009 kunci dataset + 1 kunci uji native), isi Hash doc:000001, indeks ZSET, dan INFO memory.",
         width_inches=6.1,
     )
     add_figure(
         doc,
         SCREENSHOTS_DIR / "03_dragonfly_cli_access.png",
-        "Gambar 3. Bukti akses CLI DragonflyDB (127.0.0.1:6380) menampilkan DBSIZE=100009, isi Hash doc:000001, indeks ZSET, dan INFO memory.",
+        "Gambar 3. Bukti akses CLI DragonflyDB (127.0.0.1:6380) menampilkan DBSIZE=100010 (100.009 kunci dataset + 1 kunci uji native), isi Hash doc:000001, indeks ZSET, dan INFO memory.",
         width_inches=6.1,
     )
 
@@ -415,11 +425,11 @@ def build_docx_report() -> Path:
                 [
                     db_name,
                     wl_label,
-                    f"{w['throughput_ops_s']['mean']:,.1f} ± {w['throughput_ops_s']['std']:,.1f}",
-                    f"{w['duration_s']['mean']:.2f} ± {w['duration_s']['std']:.2f}",
-                    f"{w['latency_mean_ms']['mean']:.3f}",
-                    f"{w['latency_p95_ms']['mean']:.3f}",
-                    f"{w['latency_p99_ms']['mean']:.3f}",
+                    f"{format_id_number(w['throughput_ops_s']['mean'], 1)} ± {format_id_number(w['throughput_ops_s']['std'], 1)}",
+                    f"{format_id_number(w['duration_s']['mean'], 2)} ± {format_id_number(w['duration_s']['std'], 2)}",
+                    format_id_number(w["latency_mean_ms"]["mean"], 3),
+                    format_id_number(w["latency_p95_ms"]["mean"], 3),
+                    format_id_number(w["latency_p99_ms"]["mean"], 3),
                 ]
             )
     add_styled_table(
@@ -438,12 +448,12 @@ def build_docx_report() -> Path:
             raw_table_rows.append(
                 [
                     f"{db_name} R{r['run']}",
-                    f"{w['bulk_insert']['duration_s']:.2f}s ({w['bulk_insert']['throughput_ops_s']:,.0f})",
-                    f"{w['read_by_key']['throughput_ops_s']:,.0f}",
-                    f"{w['query_filter_agg']['throughput_ops_s']:,.1f}",
-                    f"{w['update']['throughput_ops_s']:,.0f}",
-                    f"{w['concurrent_ai_mixed']['throughput_ops_s']:,.0f}",
-                    f"{m['used_memory_mb']:.1f} / {m['disk_snapshot_mb']:.1f}",
+                    f"{format_id_number(w['bulk_insert']['duration_s'], 2)} s ({format_id_number(w['bulk_insert']['throughput_ops_s'], 0)})",
+                    format_id_number(w["read_by_key"]["throughput_ops_s"], 0),
+                    format_id_number(w["query_filter_agg"]["throughput_ops_s"], 1),
+                    format_id_number(w["update"]["throughput_ops_s"], 0),
+                    format_id_number(w["concurrent_ai_mixed"]["throughput_ops_s"], 0),
+                    f"{format_id_number(m['used_memory_mb'], 1)} / {format_id_number(m['disk_snapshot_mb'], 1)}",
                 ]
             )
     add_body_paragraph(doc, "Tabel 4. Data Mentah Hasil Pengujian Per Pengulangan (Run 1 hingga Run 3):")
@@ -473,9 +483,24 @@ def build_docx_report() -> Path:
         doc,
         headers=["Metrik Sumber Daya / Native Benchmark", "Valkey v9.2.2", "DragonflyDB v2.2.0", "Selisih / Catatan"],
         rows=[
-            ["Used Memory Internal (100K Record)", f"{vm['used_memory_mb']['mean']:.2f} ± {vm['used_memory_mb']['std']:.2f} MB", f"{dm['used_memory_mb']['mean']:.2f} ± {dm['used_memory_mb']['std']:.2f} MB", "Valkey 9,4% lebih hemat RAM internal"],
-            ["Resident Memory / OS RSS", f"{vm['used_memory_rss_mb']['mean']:.2f} ± {vm['used_memory_rss_mb']['std']:.2f} MB", f"{dm['used_memory_rss_mb']['mean']:.2f} ± {dm['used_memory_rss_mb']['std']:.2f} MB", "Dragonfly pre-alokasi 12 I/O threads"],
-            ["Ukuran Snapshot Disk Tunggal (/data)", f"{vm['disk_snapshot_mb']['mean']:.2f} MB (AOF+RDB)", "36,45 MB / file (.dfs terkompresi)", "Dragonfly ~3,5x lebih hemat disk per snapshot"],
+            [
+                "Used Memory Internal (100K Record)",
+                f"{format_id_number(vm['used_memory_mb']['mean'], 2)} ± {format_id_number(vm['used_memory_mb']['std'], 2)} MB",
+                f"{format_id_number(dm['used_memory_mb']['mean'], 2)} ± {format_id_number(dm['used_memory_mb']['std'], 2)} MB",
+                "Valkey 9,4% lebih hemat RAM internal",
+            ],
+            [
+                "Resident Memory / OS RSS",
+                f"{format_id_number(vm['used_memory_rss_mb']['mean'], 2)} ± {format_id_number(vm['used_memory_rss_mb']['std'], 2)} MB",
+                f"{format_id_number(dm['used_memory_rss_mb']['mean'], 2)} ± {format_id_number(dm['used_memory_rss_mb']['std'], 2)} MB",
+                "Dragonfly pre-alokasi 12 I/O threads",
+            ],
+            [
+                "Ukuran Snapshot Disk Tunggal (/data)",
+                f"{format_id_number(vm['disk_snapshot_mb']['mean'], 2)} MB (AOF+RDB)",
+                "36,45 MB / file (.dfs terkompresi)",
+                "Dragonfly ~3,5x lebih hemat disk per snapshot",
+            ],
             ["Native Intra-Docker SET (50c, P=16)", "806.451,62 req/s (p50 = 0,839 ms)", "628.930,81 req/s (p50 = 0,559 ms)", "Valkey throughput +28%; Dragonfly p50 -33%"],
             ["Native Intra-Docker GET (50c, P=16)", "1.388.889,00 req/s (p50 = 0,455 ms)", "787.401,56 req/s (p50 = 0,527 ms)", "Valkey unggul pada pipeline batching tinggi"],
         ],
@@ -485,7 +510,12 @@ def build_docx_report() -> Path:
 
     add_figure(doc, CHARTS_DIR / "01_throughput_comparison.png", "Gambar 6. Perbandingan rata-rata throughput (± simpangan baku) Valkey vs DragonflyDB untuk lima beban kerja.", width_inches=6.2)
     add_figure(doc, CHARTS_DIR / "02_latency_percentiles.png", "Gambar 7. Perbandingan latensi rata-rata, p95, dan p99 (ms) pada empat skenario operasi baca, update, agregasi, dan konkuren.", width_inches=6.1)
-    add_figure(doc, CHARTS_DIR / "03_memory_and_disk.png", "Gambar 8. Perbandingan konsumsi RAM internal, OS RSS, Peak Memory, dan penyimpanan disk (/data) untuk 100.000 record AI.", width_inches=5.9)
+    add_figure(
+        doc,
+        CHARTS_DIR / "03_memory_and_disk.png",
+        "Gambar 8. Perbandingan konsumsi RAM internal, OS RSS, Peak Memory, dan penyimpanan disk (/data) untuk 100.000 record AI. Catatan: nilai disk DragonflyDB (72,7 MB) merupakan rerata akumulasi file snapshot .dfs lintas 3 run (36,4 → 72,8 → 109,0 MB), dengan ukuran per snapshot tunggal 36,45 MB.",
+        width_inches=5.9,
+    )
     add_figure(doc, CHARTS_DIR / "04_run_stability.png", "Gambar 9. Grafik kestabilan waktu Bulk Insert dan throughput Concurrent AI Mixed pada Run 1, Run 2, dan Run 3.", width_inches=6.1)
 
     add_heading_2(doc, "4.6 Analisis Kritis dan Perbandingan dengan Literatur")
@@ -516,7 +546,7 @@ def build_docx_report() -> Path:
         "Literatur benchmark lama banyak membandingkan DragonflyDB dengan Redis 6/7.0. Pada eksperimen ini kita "
         "menggunakan Valkey v9.2.2 yang sudah membawa hash table cache-line aligned 64-byte dan inlined keys "
         "(Valkey Project, 2025). Hasilnya terbukti nyata: untuk 100.000 record Hash + ZSET, Valkey v9.2.2 hanya "
-        "memakai 109,08 MB RAM internal (lebih hemat 9,4% dibanding DragonflyDB 120,38 MB yang mengalokasikan "
+        "memakai 109,09 MB RAM internal (lebih hemat 9,4% dibanding DragonflyDB 120,38 MB yang mengalokasikan "
         "overhead 12 shard thread sejak awal), dan unggul pada throughput batch pipeline (-P 16).",
         bold_prefix="3. Lompatan Efisiensi Valkey v9.2.2 vs Redis Lama: ",
     )
@@ -603,7 +633,7 @@ def build_docx_report() -> Path:
     add_bullet_item(
         doc,
         "Pada lingkungan kontainer Docker di Windows 11/WSL2 (tanpa Linux io_uring) dengan 100.000 record AI, "
-        "Valkey v9.2.2 unggul dalam efisiensi memori internal (109,08 MB vs 120,38 MB), konsistensi throughput "
+        "Valkey v9.2.2 unggul dalam efisiensi memori internal (109,09 MB vs 120,38 MB), konsistensi throughput "
         "pembacaan/agregasi, dan throughput GET native pipelined (1,39 juta req/s). Sebaliknya, DragonflyDB "
         "v2.2.0 unggul signifikan pada efisiensi penyimpanan snapshot disk (~36,45 MB vs 130,18 MB, hemat 3,5×) "
         "serta mencatat latensi penulisan median lebih rendah (SET p50 = 0,559 ms vs 0,839 ms) pada uji native.",
@@ -649,7 +679,7 @@ def build_docx_report() -> Path:
         headers=["Anggota Kelompok", "Peran Utama", "Rincian Kontribusi"],
         rows=[
             [
-                "Boy Simamora\n([Isi NIM Boy Simamora])",
+                "Boy Simamora\n(12S24016)",
                 "Penanggung Jawab Utama Valkey",
                 "• Troubleshooting & konfigurasi Docker Desktop (WSL2) dan docker-compose.yml.\n"
                 "• Kajian literatur mendalam Valkey v9.2.2 (Dimensi 1–7) dan verifikasi referensi DOI.\n"
@@ -657,7 +687,7 @@ def build_docx_report() -> Path:
                 "komparatif dan studi kasus RAG bersama.",
             ],
             [
-                "Maxwell Rumahorbo\n([Isi NIM Maxwell Rumahorbo])",
+                "Maxwell Rumahorbo\n(12S24037)",
                 "Penanggung Jawab Utama DragonflyDB",
                 "• Penyiapan build image resmi DragonflyDB v2.2.0 (Dockerfile, ulimit memlock, healthcheck).\n"
                 "• Kajian literatur mendalam DragonflyDB v2.2.0 (Dash Table, VLL, io_uring, DSAL — Dimensi 1–7).\n"
