@@ -1,0 +1,13 @@
+# Optional override for building DragonflyDB v2.2.0 locally from official Linux x86_64 release artifacts
+# Usage: docker compose -f docker-compose.yml -f docker-compose.local-build.yml up -d --build
+services:
+  dragonfly:
+    image: dragonflydb/dragonfly:v2.2.0
+    build:
+      context: ./dragonfly-build
+    healthcheck:
+      test: ["CMD", "valkey-cli", "-p", "6379", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 5s

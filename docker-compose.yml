@@ -24,9 +24,7 @@ services:
       - cache-net
 
   dragonfly:
-    image: dragonflydb/dragonfly:v2.2.0
-    build:
-      context: ./dragonfly-build
+    image: docker.dragonflydb.io/dragonflydb/dragonfly:v2.2.0
     container_name: dragonfly
     init: true
     restart: unless-stopped
@@ -37,7 +35,7 @@ services:
     volumes:
       - dragonfly_data:/data
     healthcheck:
-      test: ["CMD", "valkey-cli", "-p", "6379", "ping"]
+      test: ["CMD-SHELL", "redis-cli -p 6379 ping || valkey-cli -p 6379 ping"]
       interval: 10s
       timeout: 5s
       retries: 5

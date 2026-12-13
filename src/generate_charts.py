@@ -9,7 +9,10 @@ from typing import Any
 import matplotlib
 matplotlib.use("Agg")
 import matplotlib.pyplot as plt
+from matplotlib.ticker import FuncFormatter
 import numpy as np
+
+from src.metrics import format_id_number
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 RESULTS_FILE = ROOT_DIR / "results" / "raw_benchmark_results.json"
@@ -37,22 +40,28 @@ def _setup_style() -> None:
     )
 
 
+def _id_axis_formatter(decimals: int = 0) -> FuncFormatter:
+    return FuncFormatter(lambda val, _pos: format_id_number(val, decimals))
+
+
 def _annotate_bars(
     ax: Any,
     bars: Any,
-    fmt: str = "{:,.0f}",
+    decimals: int = 0,
     pad: float = 0.025,
     errs: list[float] | None = None,
+    suffixes: list[str] | None = None,
 ) -> None:
     ylim = ax.get_ylim()
     span = ylim[1] - ylim[0]
     for idx, bar in enumerate(bars):
         h = bar.get_height()
         err_h = errs[idx] if errs is not None else 0.0
+        suffix = suffixes[idx] if suffixes is not None else ""
         ax.text(
             bar.get_x() + bar.get_width() / 2.0,
             h + err_h + span * pad,
-            fmt.format(h),
+            f"{format_id_number(h, decimals)}{suffix}",
             ha="center",
             va="bottom",
             fontsize=8.5,
@@ -95,9 +104,10 @@ def plot_throughput(summary: dict[str, Any]) -> Path:
     ax1.set_title("Operasi Insert, Read, Update, & Konkurensi")
     top1 = max([m + s for m, s in zip(v_means, v_stds)] + [m + s for m, s in zip(d_means, d_stds)])
     ax1.set_ylim(0, top1 * 1.18)
+    ax1.yaxis.set_major_formatter(_id_axis_formatter(0))
     ax1.legend(frameon=True, facecolor="white")
-    _annotate_bars(ax1, b1, "{:,.0f}", errs=v_stds)
-    _annotate_bars(ax1, b2, "{:,.0f}", errs=d_stds)
+    _annotate_bars(ax1, b1, decimals=0, errs=v_stds)
+    _annotate_bars(ax1, b2, decimals=0, errs=d_stds)
 
     # Secondary subplot for analytical filter & aggregation queries
     xq = np.arange(1)
@@ -114,8 +124,9 @@ def plot_throughput(summary: dict[str, Any]) -> Path:
     ax2.set_title("Filter & Agregasi")
     top2 = max([m + s for m, s in zip(vq, vqs)] + [m + s for m, s in zip(dq, dqs)])
     ax2.set_ylim(0, top2 * 1.22)
-    _annotate_bars(ax2, bq1, "{:,.1f}", errs=vqs)
-    _annotate_bars(ax2, bq2, "{:,.1f}", errs=dqs)
+    ax2.yaxis.set_major_formatter(_id_axis_formatter(0))
+    _annotate_bars(ax2, bq1, decimals=1, errs=vqs)
+    _annotate_bars(ax2, bq2, decimals=1, errs=dqs)
 
     fig.tight_layout(rect=[0, 0, 1, 0.93])
     out = CHARTS_DIR / "01_throughput_comparison.png"
@@ -155,9 +166,10 @@ def plot_latency_percentiles(summary: dict[str, Any]) -> Path:
         ax.set_ylabel("Latensi (ms)")
         ax.set_title(title)
         ax.set_ylim(0, max(v_vals + d_vals) * 1.24)
+        ax.yaxis.set_major_formatter(_id_axis_formatter(1 if max(v_vals + d_vals) < 5 else 0))
         ax.legend(frameon=True, facecolor="white", fontsize=8.5)
-        _annotate_bars(ax, b1, "{:.2f}")
-        _annotate_bars(ax, b2, "{:.2f}")
+        _annotate_bars(ax, b1, decimals=2)
+        _annotate_bars(ax, b2, decimals=2)
 
     fig.tight_layout(rect=[0, 0, 1, 0.94])
     out = CHARTS_DIR / "02_latency_percentiles.png"
@@ -167,7 +179,7 @@ def plot_latency_percentiles(summary: dict[str, Any]) -> Path:
 
 
 def plot_memory_and_disk(summary: dict[str, Any]) -> Path:
-    fig, ax = plt.subplots(figsize=(9.5, 4.8))
+    fig, ax = plt.subplots(figsize=(9.5, 5.2))
     metrics = [
         ("used_memory_mb", "Used Memory\n(Internal)"),
         ("used_memory_rss_mb", "Resident Memory\n(OS RSS)"),
@@ -191,11 +203,24 @@ def plot_memory_and_disk(summary: dict[str, Any]) -> Path:
     ax.set_title("Konsumsi Memori (RAM) & Disk — 100.000 Record AI (Lebih Rendah Lebih Efisien)")
     top_m = max([m + s for m, s in zip(v_means, v_stds)] + [m + s for m, s in zip(d_means, d_stds)])
     ax.set_ylim(0, top_m * 1.20)
+    ax.yaxis.set_major_formatter(_id_axis_formatter(0))
     ax.legend(frameon=True, facecolor="white")
-    _annotate_bars(ax, b1, "{:.1f}", errs=v_stds)
-    _annotate_bars(ax, b2, "{:.1f}", errs=d_stds)
+    _annotate_bars(ax, b1, decimals=1, errs=v_stds)
+    _annotate_bars(ax, b2, decimals=1, errs=d_stds, suffixes=["", "", "", "*"])
 
-    fig.tight_layout()
+    fig.text(
+        0.5,
+        0.015,
+        "*Catatan: DragonflyDB menyimpan file .dfs ber-timestamp baru per run (36,4 → 72,8 → 109,0 MB);\n"
+        "nilai 72,7 MB adalah rerata akumulasi folder /data (ukuran 1 snapshot tunggal = 36,45 MB).",
+        ha="center",
+        va="bottom",
+        fontsize=8.3,
+        style="italic",
+        color="#475569",
+    )
+
+    fig.tight_layout(rect=[0, 0.085, 1, 1])
     out = CHARTS_DIR / "03_memory_and_disk.png"
     fig.savefig(out, dpi=300)
     plt.close(fig)
@@ -216,6 +241,7 @@ def plot_run_stability(raw_runs: dict[str, list[dict[str, Any]]]) -> Path:
     ax1.set_ylabel("Durasi Bulk Insert 100K Record (detik)")
     ax1.set_title("Stabilitas Waktu Bulk Insert")
     ax1.set_ylim(0, max(v_bulk + d_bulk) * 1.3)
+    ax1.yaxis.set_major_formatter(_id_axis_formatter(1))
     ax1.legend(frameon=True, facecolor="white")
 
     v_conc = [r["workloads"]["concurrent_ai_mixed"]["throughput_ops_s"] for r in raw_runs["Valkey"]]
@@ -227,6 +253,7 @@ def plot_run_stability(raw_runs: dict[str, list[dict[str, Any]]]) -> Path:
     ax2.set_ylabel("Throughput Konkuren 16 Thread (ops/detik)")
     ax2.set_title("Stabilitas Throughput AI Mixed (16 Thread)")
     ax2.set_ylim(0, max(v_conc + d_conc) * 1.25)
+    ax2.yaxis.set_major_formatter(_id_axis_formatter(0))
     ax2.legend(frameon=True, facecolor="white")
 
     fig.tight_layout(rect=[0, 0, 1, 0.93])
