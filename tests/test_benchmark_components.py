@@ -100,3 +100,14 @@ def test_format_id_number_uses_dot_thousands_and_comma_decimal() -> None:
 def test_format_id_number_rejects_negative_decimals() -> None:
     with pytest.raises(ValueError):
         format_id_number(10.0, -1)
+
+
+def test_repository_output_paths_follow_clean_layout() -> None:
+    from src import build_report, capture_screenshots, generate_charts
+
+    assert generate_charts.CHARTS_DIR == ROOT_DIR / "artifacts" / "charts"
+    assert capture_screenshots.SCREENSHOTS_DIR == ROOT_DIR / "artifacts" / "screenshots"
+    assert build_report.CHARTS_DIR == ROOT_DIR / "artifacts" / "charts"
+    assert build_report.SCREENSHOTS_DIR == ROOT_DIR / "artifacts" / "screenshots"
+    assert build_report.DOCX_OUT == ROOT_DIR / "docs" / "BDL_Kelompok2_Laporan.docx"
+    assert build_report.PDF_OUT == ROOT_DIR / "docs" / "BDL_Kelompok2_Laporan.pdf"

@@ -35,11 +35,12 @@ from src.report_styles import (
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 RESULTS_DIR = ROOT_DIR / "results"
-CHARTS_DIR = ROOT_DIR / "charts"
-SCREENSHOTS_DIR = ROOT_DIR / "screenshots"
+CHARTS_DIR = ROOT_DIR / "artifacts" / "charts"
+SCREENSHOTS_DIR = ROOT_DIR / "artifacts" / "screenshots"
+DOCS_DIR = ROOT_DIR / "docs"
 
-DOCX_OUT = ROOT_DIR / "BDL_Kelompok2_Laporan.docx"
-PDF_OUT = ROOT_DIR / "BDL_Kelompok2_Laporan.pdf"
+DOCX_OUT = DOCS_DIR / "BDL_Kelompok2_Laporan.docx"
+PDF_OUT = DOCS_DIR / "BDL_Kelompok2_Laporan.pdf"
 GITHUB_URL = "https://github.com/boyharendy/Projek-Akhir-BasdatLan"
 
 
@@ -725,27 +726,36 @@ def build_docx_report() -> Path:
     add_code_block(
         doc,
         "Projek-Akhir-BasdatLan/\n"
+        "├── .github/workflows/ci.yml        # Pipeline CI otomatis menjalankan pytest & validasi grafik\n"
+        "├── .env.example                    # Templat variabel lingkungan (bind 127.0.0.1 & port host)\n"
         "├── docker-compose.yml              # Orkestrasi Valkey v9.2.2 (6379) & DragonflyDB v2.2.0 (6380)\n"
-        "├── .env                            # Pengaturan bind 127.0.0.1 & port host\n"
-        "├── dragonfly-build/                # Dockerfile & rilis resmi DragonflyDB v2.2.0 x86_64\n"
-        "├── test-databases.ps1              # Skrip verifikasi 11/11 koneksi, CRUD, & isolasi port\n"
+        "├── docker-compose.local-build.yml  # Override opsional untuk build lokal image DragonflyDB\n"
+        "├── dragonfly-build/                # Dockerfile & konfigurasi rilis Linux x86_64 DragonflyDB\n"
         "├── requirements.txt                # Dependensi Python (redis, numpy, matplotlib, pytest, docx)\n"
+        "├── scripts/\n"
+        "│   └── test-databases.ps1          # Skrip verifikasi 11/11 koneksi, CRUD, & isolasi port\n"
         "├── src/\n"
         "│   ├── dataset.py                  # Generator deterministik 100.000 record AI + embedding 64D\n"
-        "│   ├── metrics.py                  # Perhitungan statistik persentil latensi & mean ± std\n"
+        "│   ├── metrics.py                  # Perhitungan statistik persentil latensi & format angka\n"
         "│   ├── benchmark_runner.py         # Runner 3 pengulangan penuh Valkey vs DragonflyDB\n"
-        "│   ├── generate_charts.py          # Pembuat 4 grafik perbandingan 300 DPI\n"
-        "│   ├── capture_screenshots.py      # Pengambil 5 bukti tangkapan layar eksekusi live\n"
-        "│   └── build_report.py             # Generator laporan Deliverable 1 (.docx & .pdf)\n"
+        "│   ├── generate_charts.py          # Generator 4 grafik perbandingan 300 DPI (artifacts/charts/)\n"
+        "│   ├── capture_screenshots.py      # Pengambil 5 bukti tangkapan layar (artifacts/screenshots/)\n"
+        "│   └── build_report.py             # Generator laporan Deliverable 1 (docs/)\n"
         "├── tests/\n"
-        "│   └── test_benchmark_components.py # 6 unit test TDD (pytest)\n"
-        "├── results/                        # raw_benchmark_results.json, summary_benchmark.csv, logs\n"
-        "├── charts/                         # 01–04 grafik perbandingan PNG 300 DPI\n"
-        "├── screenshots/                    # 01–05 tangkapan layar bukti instalasi, CLI, & benchmark\n"
-        "├── BDL_Kelompok2_Laporan.docx      # Dokumen laporan Word (A4, 12 pt, spasi 1,5)\n"
-        "└── BDL_Kelompok2_Laporan.pdf       # Dokumen laporan PDF hasil ekspor resmi Microsoft Word\n",
+        "│   └── test_benchmark_components.py # 9 unit test TDD (pytest)\n"
+        "├── results/                        # Data mentah & ringkasan eksperimen (JSON, CSV, native logs)\n"
+        "├── artifacts/\n"
+        "│   ├── charts/                     # 01–04 grafik perbandingan PNG 300 DPI\n"
+        "│   └── screenshots/                # 01–05 tangkapan layar bukti instalasi, CLI, & benchmark\n"
+        "└── docs/\n"
+        "    ├── BDL_Kelompok2_Laporan.docx       # Laporan final Deliverable 1 (Word A4, 12 pt, spasi 1,5)\n"
+        "    ├── BDL_Kelompok2_Laporan.pdf        # Laporan final Deliverable 1 (PDF)\n"
+        "    ├── BDL_Kelompok02_PaperJICSA.docx   # Paper jurnal JICSA Deliverable 2 (.docx)\n"
+        "    ├── BDL_Kelompok02_PaperJICSA.pdf    # Paper jurnal JICSA Deliverable 2 (.pdf)\n"
+        "    └── W14S01_Tugas_Benchmark_NoSQL_AI.pdf # Modul spesifikasi & rubrik tugas\n",
     )
 
+    DOCS_DIR.mkdir(parents=True, exist_ok=True)
     doc.save(str(DOCX_OUT))
     print("Saved Word report:", DOCX_OUT)
     return DOCX_OUT

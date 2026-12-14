@@ -1,3 +1,6 @@
+# Local environment overrides (use .env.example as template)
+.env
+
 # Python & pytest cache
 __pycache__/
 *.py[cod]
