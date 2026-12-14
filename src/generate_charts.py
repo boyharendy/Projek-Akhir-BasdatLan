@@ -16,7 +16,7 @@ from src.metrics import format_id_number
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
 RESULTS_FILE = ROOT_DIR / "results" / "raw_benchmark_results.json"
-CHARTS_DIR = ROOT_DIR / "charts"
+CHARTS_DIR = ROOT_DIR / "artifacts" / "charts"
 
 VALKEY_COLOR = "#1B4965"
 DFLY_COLOR = "#E76F51"

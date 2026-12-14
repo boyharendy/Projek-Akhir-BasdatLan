@@ -12,7 +12,7 @@ from PIL import Image, ImageDraw, ImageFont
 ANSI_RE = re.compile(r"\x1b\[[0-9;]*[a-zA-Z]")
 
 ROOT_DIR = Path(__file__).resolve().parents[1]
-SCREENSHOTS_DIR = ROOT_DIR / "screenshots"
+SCREENSHOTS_DIR = ROOT_DIR / "artifacts" / "screenshots"
 RESULTS_DIR = ROOT_DIR / "results"
 
 BG_COLOR = (12, 16, 23)
@@ -142,7 +142,7 @@ def capture_all_screenshots() -> list[Path]:
     docker_imgs = _run_ps("docker images --format 'table {{.Repository}}\t{{.Tag}}\t{{.Size}}'")
     valkey_ver = _run_ps("docker exec valkey valkey-server --version")
     dfly_ver = _run_ps("docker exec dragonfly dragonfly --version")
-    verify_out = _run_ps(r"powershell -NoProfile -ExecutionPolicy Bypass -File .\test-databases.ps1")
+    verify_out = _run_ps(r"powershell -NoProfile -ExecutionPolicy Bypass -File .\scripts\test-databases.ps1")
 
     lines_1 = [
         r"PS E:\TUGAS\SEMESTER 5\BASDATLAN\BASDATLAN P\PA> docker ps --format 'table {{.Names}}\t{{.Image}}\t{{.Status}}\t{{.Ports}}'",
@@ -155,7 +155,7 @@ def capture_all_screenshots() -> list[Path]:
         *valkey_ver.splitlines(),
         *dfly_ver.splitlines(),
         "",
-        r"PS E:\TUGAS\SEMESTER 5\BASDATLAN\BASDATLAN P\PA> .\test-databases.ps1",
+        r"PS E:\TUGAS\SEMESTER 5\BASDATLAN\BASDATLAN P\PA> .\scripts\test-databases.ps1",
         *verify_out.splitlines(),
     ]
     saved.append(
